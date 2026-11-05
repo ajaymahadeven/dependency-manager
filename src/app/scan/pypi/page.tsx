@@ -7,8 +7,8 @@ import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
-import PageHeaderComponent from '@/components/scan/pypi/page-header/Component';
 import UploadAreaComponent from '@/components/scan/pypi/upload-area/Component';
+import PageHeaderComponent from '@/components/scan/shared/page-header/Component';
 
 export default function Page() {
   const [isDragging, setIsDragging] = useState(false);
@@ -152,7 +152,11 @@ export default function Page() {
       <SiteNavbar />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
-          <PageHeaderComponent error={error} />
+          <PageHeaderComponent
+            title="Requirements.txt Version Analyzer"
+            description="Analyze your requirements.txt dependencies and get recommendations for version updates."
+            error={error}
+          />
           {isAnalyzing ? null : (
             <UploadAreaComponent
               isDragging={isDragging}

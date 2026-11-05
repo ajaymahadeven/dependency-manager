@@ -5,16 +5,36 @@ import semver from 'semver';
 
 const PRERELEASE_PATTERN = /a\d*|b\d*|rc\d*|\.dev\d*|\.post\d*/i;
 
+interface PypiResponse {
+  info: { name: string; version: string };
+  releases: string[];
+}
+
 export const fetchPackageDetails = async (
   packageName: string,
   currentVersion: string,
 ): Promise<PackageVersion | string> => {
   try {
-    const response = await pypiApi.get(`/pypi/${packageName}/json`);
+    const response = await pypiApi.get<PypiResponse>(
+      `/pypi/${packageName}/json`,
+      {
+        transformResponse: (raw: unknown) => {
+          if (typeof raw !== 'string') return raw;
+          const parsed = JSON.parse(raw) as {
+            info: { name: string; version: string };
+            releases: Record<string, unknown>;
+          };
+          return {
+            info: parsed.info,
+            releases: Object.keys(parsed.releases ?? {}),
+          };
+        },
+      },
+    );
     const data = response.data;
 
     const latestVersion: string = data.info.version;
-    const allVersions = Object.keys(data.releases as Record<string, unknown>);
+    const allVersions: string[] = data.releases;
 
     const currentMajor = semver.coerce(currentVersion)?.major;
     if (currentMajor === undefined) {

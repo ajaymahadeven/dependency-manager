@@ -1,9 +1,10 @@
 import axios from 'axios';
 
 const REGISTRY_TIMEOUT = 10_000;
+const PYPI_TIMEOUT = 60_000;
 
-function createRegistryClient(baseURL: string) {
-  const instance = axios.create({ baseURL, timeout: REGISTRY_TIMEOUT });
+function createRegistryClient(baseURL: string, timeout = REGISTRY_TIMEOUT) {
+  const instance = axios.create({ baseURL, timeout });
 
   instance.interceptors.response.use(
     (response) => response,
@@ -26,6 +27,6 @@ function createRegistryClient(baseURL: string) {
 
 export const npmApi = createRegistryClient('https://registry.npmjs.org');
 export const packagistApi = createRegistryClient('https://packagist.org');
-export const pypiApi = createRegistryClient('https://pypi.org');
+export const pypiApi = createRegistryClient('https://pypi.org', PYPI_TIMEOUT);
 
 export { axios };

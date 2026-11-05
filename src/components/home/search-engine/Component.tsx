@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/select';
 
 export default function SearchEngineComponent() {
-  let abortController: AbortController | null = null;
+  const abortControllerRef = useRef<AbortController | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [searchSuggestions, setSearchSuggestions] =
@@ -68,13 +68,13 @@ export default function SearchEngineComponent() {
     setShowSuggestions(true);
 
     // Cancel any ongoing API request
-    if (abortController) {
-      abortController.abort();
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
     }
 
     // Create a new AbortController for the current request
-    abortController = new AbortController();
-    const signal = abortController.signal;
+    abortControllerRef.current = new AbortController();
+    const signal = abortControllerRef.current.signal;
 
     try {
       let npmData: SearchEngineResultsForNpm[] = [];
@@ -154,7 +154,7 @@ export default function SearchEngineComponent() {
         console.error('Error fetching data:', error);
       }
     } finally {
-      abortController = null; // Reset controller after the request
+      abortControllerRef.current = null;
     }
   };
 

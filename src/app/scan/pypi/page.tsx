@@ -76,12 +76,26 @@ export default function Page() {
 
       const packages = content
         .split('\n')
-        .filter((line) => line.trim() !== '')
+        .map((line) => line.split('#')[0].trim()) // strip inline comments
+        .filter(
+          (line) =>
+            line !== '' &&
+            !line.startsWith('-r') &&
+            !line.startsWith('-i') &&
+            !line.startsWith('-c') &&
+            !line.startsWith('http'),
+        )
         .map((line) => {
-          const [name, current] = line.split('==');
-          return { name: name?.trim(), current: current?.trim() };
+          // strip extras e.g. requests[security]==2.28.0 → requests==2.28.0
+          const stripped = line.replace(/\[.*?\]/, '');
+          // only handle pinned == versions; skip ranges/inequalities
+          const match = stripped.match(/^([A-Za-z0-9_.-]+)==([^\s,;]+)/);
+          if (!match) return null;
+          return { name: match[1].trim(), current: match[2].trim() };
         })
-        .filter((pkg) => pkg.name && pkg.current);
+        .filter(
+          (pkg): pkg is { name: string; current: string } => pkg !== null,
+        );
 
       // Reset and set initial package stats
       setPackageStats({
@@ -130,59 +144,6 @@ export default function Page() {
       setIsAnalyzing(false);
     }
   };
-
-  //   const downloadUpdatedFile = (versionType: 'recommended' | 'latest') => {
-  //     if (!packageData || !fileType) return;
-
-  //     let content = '';
-
-  //     if (fileType === 'requirements.txt') {
-  //       content = packageData
-  //         .map(
-  //           (pkg) =>
-  //             `${pkg.name}==${versionType === 'latest' ? pkg.latest : pkg.recommended}`,
-  //         )
-  //         .join('\n');
-  //     } else if (fileType === 'setup.py') {
-  //       content = `from setuptools import setup, find_packages
-
-  // setup(
-  //     name="your-package",
-  //     version="1.0.0",
-  //     packages=find_packages(),
-  //     install_requires=[
-  //         ${packageData
-  //           .map(
-  //             (pkg) =>
-  //               `"${pkg.name}==${versionType === 'latest' ? pkg.latest : pkg.recommended}"`,
-  //           )
-  //           .join(',\n        ')}
-  //     ],
-  // )`;
-  //     } else {
-  //       content = `[project]
-  // name = "your-package"
-  // version = "1.0.0"
-  // dependencies = [
-  //     ${packageData
-  //       .map(
-  //         (pkg) =>
-  //           `"${pkg.name}==${versionType === 'latest' ? pkg.latest : pkg.recommended}"`,
-  //       )
-  //       .join(',\n    ')}
-  // ]`;
-  //     }
-
-  //     const blob = new Blob([content], { type: 'text/plain' });
-  //     const url = URL.createObjectURL(blob);
-  //     const a = document.createElement('a');
-  //     a.href = url;
-  //     a.download = `${fileType}-${versionType}`;
-  //     document.body.appendChild(a);
-  //     a.click();
-  //     document.body.removeChild(a);
-  //     URL.revokeObjectURL(url);
-  //   };
 
   return (
     <div className="bg-background min-h-screen">

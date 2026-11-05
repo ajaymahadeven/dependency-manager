@@ -9,6 +9,7 @@ import type {
   PackageVersion,
 } from '@/types/interfaces/scan/composer/types';
 import type { PackageStats } from '@/types/interfaces/scan/shared/types';
+import semver from 'semver';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
@@ -77,8 +78,6 @@ export default function PackageAnalyzer() {
         return;
       }
 
-      localStorage.setItem('uploadedPackage', JSON.stringify(json));
-
       const dependencies = {
         ...(json.require as Dependencies),
         ...(json['require-dev'] as Dependencies),
@@ -106,12 +105,8 @@ export default function PackageAnalyzer() {
       let outdatedCount = 0;
 
       for (const [index, [name, version]] of filteredDependencies.entries()) {
-        const current = (version as string)
-          .replace('^', '')
-          .replace('~', '')
-          .replace('*', '0')
-          .split('|')[0]
-          .trim();
+        const raw = (version as string).split('|')[0].trim();
+        const current = semver.coerce(raw)?.version ?? raw;
 
         console.log(`Analyzing ${name} with version ${current}`);
         const latest = await packagistRegistryLookup(name);
@@ -164,13 +159,15 @@ export default function PackageAnalyzer() {
         <div className="space-y-6">
           <PageHeaderComponent error={error} />
 
-          <UploadAreaComponent
-            isDragging={isDragging}
-            handleDragOver={handleDragOver}
-            handleDragLeave={handleDragLeave}
-            handleDrop={handleDrop}
-            handleFileInput={handleFileInput}
-          />
+          {isAnalyzing ? null : (
+            <UploadAreaComponent
+              isDragging={isDragging}
+              handleDragOver={handleDragOver}
+              handleDragLeave={handleDragLeave}
+              handleDrop={handleDrop}
+              handleFileInput={handleFileInput}
+            />
+          )}
 
           <AnalyzingComponent
             isAnalyzing={isAnalyzing}

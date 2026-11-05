@@ -8,6 +8,7 @@ import type {
   PackageVersion,
 } from '@/types/interfaces/scan/npm/types';
 import type { PackageStats } from '@/types/interfaces/scan/shared/types';
+import semver from 'semver';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
@@ -73,8 +74,6 @@ export default function PackageAnalyzer() {
         return;
       }
 
-      localStorage.setItem('uploadedPackage', JSON.stringify(json));
-
       const dependencies = {
         ...(json.dependencies as Dependencies),
         ...(json.devDependencies as Dependencies),
@@ -99,7 +98,9 @@ export default function PackageAnalyzer() {
       for (const [index, [name, version]] of Object.entries(
         dependencies,
       ).entries()) {
-        const current = (version as string).replace('^', '');
+        const raw = version as string;
+        const current =
+          semver.minVersion(raw)?.version ?? semver.coerce(raw)?.version ?? raw;
         const { latest, recommended } = await npmRegistryLookUp(name, current);
         let status: PackageVersion['status'] = 'unknown';
 
@@ -141,34 +142,6 @@ export default function PackageAnalyzer() {
       setIsAnalyzing(false);
     }
   };
-
-  // const downloadUpdatedPackage = () => {
-  //   const data = JSON.parse(localStorage.getItem('uploadedPackage') || '{}');
-  //   const updatedDependencies = packageData?.reduce((acc, curr) => {
-  //     acc[curr.name] = curr.recommended;
-  //     return acc;
-  //   }, {} as Dependencies);
-
-  //   data.dependencies = {
-  //     ...(data.dependencies || {}),
-  //     ...updatedDependencies,
-  //   };
-  //   data.devDependencies = {
-  //     ...(data.devDependencies || {}),
-  //     ...updatedDependencies,
-  //   };
-
-  //   const updatedJson = JSON.stringify(data, null, 2);
-  //   const blob = new Blob([updatedJson], { type: 'application/json' });
-  //   const url = URL.createObjectURL(blob);
-  //   const a = document.createElement('a');
-  //   a.href = url;
-  //   a.download = 'updated-package.json';
-  //   a.click();
-  //   URL.revokeObjectURL(url);
-  // };
-
-  console.log('Package Status', packageStats);
 
   return (
     <div className="bg-background min-h-screen">

@@ -181,7 +181,10 @@ const PDFReport: React.FC<PDFReportProps> = ({
   };
 
   const getUpToDateMessage = () => {
-    const percentage = (packageStats.upToDate / packageStats.total) * 100;
+    const percentage =
+      packageStats.total === 0
+        ? 0
+        : (packageStats.upToDate / packageStats.total) * 100;
     return `${percentage.toFixed(1)}% of packages are up-to-date. ${
       percentage > 50
         ? 'Keep up the good work!'
@@ -249,7 +252,11 @@ const PDFReport: React.FC<PDFReportProps> = ({
                 </View>
                 <View style={[styles.tableCol, { width: '34%' }]}>
                   <Text style={styles.tableCell}>
-                    {((item.count / packageStats.total) * 100).toFixed(1)}%
+                    {(packageStats.total === 0
+                      ? 0
+                      : (item.count / packageStats.total) * 100
+                    ).toFixed(1)}
+                    %
                   </Text>
                 </View>
               </View>

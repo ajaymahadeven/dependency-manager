@@ -16,6 +16,7 @@ export default function Page() {
   const [packageData, setPackageData] = useState<PackageVersion[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [fileType, setFileType] = useState<'requirements.txt' | null>(null);
+  const [scannedTime, setScannedTime] = useState<string | undefined>(undefined);
   const [hasAnalysed, setHasAnalysed] = useState(false);
 
   const [packageStats, setPackageStats] = useState<PackageStats>({
@@ -141,6 +142,7 @@ export default function Page() {
       console.error(err);
       setError('Error processing file. Please check the file format.');
     } finally {
+      setScannedTime(new Date().toLocaleString());
       setIsAnalyzing(false);
     }
   };
@@ -171,6 +173,7 @@ export default function Page() {
             isAnalyzing={isAnalyzing}
             fileType={fileType}
             packageManager="pypi"
+            scannedTime={scannedTime}
           />
         </div>
       </div>

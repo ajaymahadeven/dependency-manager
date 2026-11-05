@@ -37,11 +37,11 @@ export default function TableResultsComponent<T extends BasePackageVersion>({
   isAnalyzing,
   packageManager,
   fileType,
+  scannedTime,
   downloadUpdatedFile,
 }: TableResultsComponentProps<T>) {
-  const [scannedTime] = useState(new Date().toLocaleString());
   const [copiedText, setCopiedText] = useState<string | null>(null);
-  const showCopyButtons = true;
+  const resolvedScannedTime = scannedTime ?? new Date().toLocaleString();
 
   const packageStats = packageData
     ? {
@@ -147,7 +147,7 @@ export default function TableResultsComponent<T extends BasePackageVersion>({
                 document={
                   <PDFReport
                     fileName="dependency-manager-report.pdf"
-                    scannedTime={scannedTime}
+                    scannedTime={resolvedScannedTime}
                     packageData={packageData}
                     packageStats={packageStats}
                   />
@@ -194,112 +194,105 @@ export default function TableResultsComponent<T extends BasePackageVersion>({
                         <TableCell>
                           <div className="flex items-center space-x-2">
                             <span>{pkg.current}</span>
-                            {showCopyButtons && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6"
-                                    onClick={() =>
-                                      copyToClipboard(
-                                        getPackageVersionString(
-                                          pkg,
-                                          pkg.current,
-                                          packageManager,
-                                        ),
-                                        `${pkg.name}-current`,
-                                      )
-                                    }
-                                  >
-                                    {copiedText === `${pkg.name}-current` ? (
-                                      <Check className="h-3 w-3 text-green-500" />
-                                    ) : (
-                                      <Copy className="h-3 w-3" />
-                                    )}
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Copy version string</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={() =>
+                                    copyToClipboard(
+                                      getPackageVersionString(
+                                        pkg,
+                                        pkg.current,
+                                        packageManager,
+                                      ),
+                                      `${pkg.name}-current`,
+                                    )
+                                  }
+                                >
+                                  {copiedText === `${pkg.name}-current` ? (
+                                    <Check className="h-3 w-3 text-green-500" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Copy version string</p>
+                              </TooltipContent>
+                            </Tooltip>
                           </div>
                         </TableCell>
 
                         <TableCell>
                           <div className="flex items-center space-x-2">
                             <span>{pkg.latest}</span>
-                            {showCopyButtons && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6"
-                                    onClick={() =>
-                                      copyToClipboard(
-                                        getPackageVersionString(
-                                          pkg,
-                                          pkg.latest,
-                                          packageManager,
-                                        ),
-                                        `${pkg.name}-latest`,
-                                      )
-                                    }
-                                  >
-                                    {copiedText === `${pkg.name}-latest` ? (
-                                      <Check className="h-3 w-3 text-green-500" />
-                                    ) : (
-                                      <Copy className="h-3 w-3" />
-                                    )}
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Copy version string</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={() =>
+                                    copyToClipboard(
+                                      getPackageVersionString(
+                                        pkg,
+                                        pkg.latest,
+                                        packageManager,
+                                      ),
+                                      `${pkg.name}-latest`,
+                                    )
+                                  }
+                                >
+                                  {copiedText === `${pkg.name}-latest` ? (
+                                    <Check className="h-3 w-3 text-green-500" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Copy version string</p>
+                              </TooltipContent>
+                            </Tooltip>
                           </div>
                         </TableCell>
 
                         <TableCell>
                           <div className="flex items-center space-x-2">
                             <span>{pkg.recommended}</span>
-                            {showCopyButtons && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6"
-                                    onClick={() =>
-                                      copyToClipboard(
-                                        getPackageVersionString(
-                                          pkg,
-                                          pkg.recommended,
-                                          packageManager,
-                                        ),
-                                        `${pkg.name}-recommended`,
-                                      )
-                                    }
-                                  >
-                                    {copiedText ===
-                                    `${pkg.name}-recommended` ? (
-                                      <Check className="h-3 w-3 text-green-500" />
-                                    ) : (
-                                      <Copy className="h-3 w-3" />
-                                    )}
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Copy version string</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={() =>
+                                    copyToClipboard(
+                                      getPackageVersionString(
+                                        pkg,
+                                        pkg.recommended,
+                                        packageManager,
+                                      ),
+                                      `${pkg.name}-recommended`,
+                                    )
+                                  }
+                                >
+                                  {copiedText === `${pkg.name}-recommended` ? (
+                                    <Check className="h-3 w-3 text-green-500" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Copy version string</p>
+                              </TooltipContent>
+                            </Tooltip>
                           </div>
                         </TableCell>
 
@@ -307,7 +300,7 @@ export default function TableResultsComponent<T extends BasePackageVersion>({
                           <span
                             className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${getStatusClassName(pkg.status)}`}
                           >
-                            {pkg.status.replace('-', ' ')}
+                            {pkg.status.replaceAll('-', ' ')}
                           </span>
                         </TableCell>
                       </TableRow>

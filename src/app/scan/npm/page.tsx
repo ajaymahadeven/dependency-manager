@@ -21,6 +21,7 @@ export default function PackageAnalyzer() {
   const [packageData, setPackageData] = useState<PackageVersion[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasAnalysed, setHasAnalysed] = useState(false);
+  const [scannedTime, setScannedTime] = useState<string | undefined>(undefined);
 
   const [packageStats, setPackageStats] = useState<PackageStats>({
     total: 0,
@@ -139,6 +140,7 @@ export default function PackageAnalyzer() {
         "Error processing package.json. Please ensure it's a valid JSON file.",
       );
     } finally {
+      setScannedTime(new Date().toLocaleString());
       setIsAnalyzing(false);
     }
   };
@@ -168,6 +170,7 @@ export default function PackageAnalyzer() {
             packageData={packageData}
             isAnalyzing={isAnalyzing}
             packageManager="npm"
+            scannedTime={scannedTime}
           />
         </div>
       </div>

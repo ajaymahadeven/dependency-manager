@@ -11,6 +11,7 @@ export interface TableResultsComponentProps<T extends BasePackageVersion> {
   isAnalyzing: boolean;
   packageManager: 'npm' | 'pypi' | 'composer' | string;
   fileType?: string | null;
+  scannedTime?: string;
   downloadUpdatedFile?: (type: 'latest' | 'recommended') => void;
 }
 

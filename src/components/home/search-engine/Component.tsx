@@ -92,7 +92,7 @@ export default function SearchEngineComponent() {
         console.log('PyPi Data', pyPiData);
       }
 
-      if (selectedRegistry === 'all') {
+      if (selectedRegistry === 'all' && value.length > 1) {
         npmData = (await searchnpmRegistry(value, { signal })) || [];
         composerData = (await searchComposerRegistry(value, { signal })) || [];
         pyPiData = (await searchPyPiRegistry(value, { signal })) || [];
@@ -162,7 +162,7 @@ export default function SearchEngineComponent() {
   console.log('Search Registry', selectedRegistry);
 
   return (
-    <div className="bg-white px-4">
+    <div className="bg-background px-4">
       <div
         className={`mx-auto max-w-2xl transition-all ${hasSearched ? 'py-6' : 'pt-6'}`}
       >
@@ -193,9 +193,9 @@ export default function SearchEngineComponent() {
               {searchSuggestions?.length === 0 && (
                 <div className="px-4 py-2 text-gray-400">No results found</div>
               )}
-              {searchSuggestions?.map((suggestion, index) => (
+              {searchSuggestions?.map((suggestion) => (
                 <Link
-                  key={index}
+                  key={suggestion.id}
                   href={
                     suggestion.type === 'npm'
                       ? `https://npmjs.com/package/${suggestion.name}`
@@ -208,13 +208,7 @@ export default function SearchEngineComponent() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <div
-                    className="space-y-2 text-wrap"
-                    onClick={() => {
-                      setSearchQuery(suggestion.name);
-                      setShowSuggestions(false);
-                    }}
-                  >
+                  <div className="space-y-2 text-wrap">
                     <div className="px-4 py-2 hover:bg-gray-50">
                       <div className="flex items-center gap-2">
                         <Search className="h-4 w-4 text-gray-400" />

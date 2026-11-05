@@ -7,8 +7,8 @@ import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
-import UploadAreaComponent from '@/components/scan/pypi/upload-area/Component';
 import PageHeaderComponent from '@/components/scan/shared/page-header/Component';
+import UploadAreaComponent from '@/components/scan/shared/upload-area/Component';
 
 export default function Page() {
   const [isDragging, setIsDragging] = useState(false);
@@ -160,6 +160,10 @@ export default function Page() {
           {isAnalyzing ? null : (
             <UploadAreaComponent
               isDragging={isDragging}
+              title="Upload Python Dependencies"
+              description="Drop your requirements.txt here"
+              accept=".txt"
+              hint="Only requirements.txt files are supported"
               handleDragOver={handleDragOver}
               handleDragLeave={handleDragLeave}
               handleDrop={handleDrop}

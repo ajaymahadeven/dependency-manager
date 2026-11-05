@@ -12,8 +12,8 @@ import semver from 'semver';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
-import UploadAreaComponent from '@/components/scan/npm/upload-area/Component';
 import PageHeaderComponent from '@/components/scan/shared/page-header/Component';
+import UploadAreaComponent from '@/components/scan/shared/upload-area/Component';
 
 export default function PackageAnalyzer() {
   const [isDragging, setIsDragging] = useState(false);
@@ -158,6 +158,10 @@ export default function PackageAnalyzer() {
           {isAnalyzing ? null : (
             <UploadAreaComponent
               isDragging={isDragging}
+              title="Upload package.json"
+              description="Drag and drop your package.json file or click to browse"
+              accept="application/json"
+              hint="Only package.json files are supported"
               handleDragOver={handleDragOver}
               handleDragLeave={handleDragLeave}
               handleDrop={handleDrop}

@@ -47,7 +47,7 @@ export async function packagistRegistryLookup(
     }
 
     return { latest, recommended };
-  } catch (error) {
+  } catch {
     return { latest: null, recommended: null };
   }
 }

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { packagistRegistryLookup } from '@/actions/composer/registry/latest-version/actions';
-import { findRecommendedPackageVersion } from '@/actions/composer/registry/recommended-version/actions';
 import { updateStatus } from '@/actions/npm/semver/updateStatus/actions';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import type {
@@ -77,8 +76,10 @@ export default function PackageAnalyzer() {
         const raw = (version as string).split('|')[0].trim();
         const current = semver.coerce(raw)?.version ?? raw;
 
-        const latest = await packagistRegistryLookup(name);
-        const recommended = await findRecommendedPackageVersion(name, current);
+        const { latest, recommended } = await packagistRegistryLookup(
+          name,
+          current,
+        );
         let status: PackageVersion['status'] = 'unknown';
 
         if (latest) {
@@ -92,7 +93,7 @@ export default function PackageAnalyzer() {
         analyzed.push({
           name,
           current,
-          latest: latest || 'unknown',
+          latest: latest ?? 'unknown',
           recommended: recommended ?? current,
           status,
         });

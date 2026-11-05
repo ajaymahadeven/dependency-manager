@@ -2,9 +2,15 @@ import { packagistApi } from '@/lib/api';
 import type { VersionPackages } from '@/types/interfaces/scan/composer/types';
 import semver from 'semver';
 
+export interface PackagistResult {
+  latest: string | null;
+  recommended: string | null;
+}
+
 export async function packagistRegistryLookup(
   packageName: string,
-): Promise<string | null> {
+  current: string,
+): Promise<PackagistResult> {
   try {
     const response = await packagistApi.get(`/packages/${packageName}.json`);
 
@@ -16,26 +22,32 @@ export async function packagistRegistryLookup(
       response.data.package.versions;
     const versionStrings = Object.keys(versions);
 
-    // Filter only stable versions (exclude dev, alpha, beta, RC)
     const stableVersions = versionStrings.filter((v) => {
-      // Exclude unstable versions by common keywords
       if (/dev|alpha|beta|rc/i.test(v)) return false;
-      // Check if the version is a valid semver (strict)
       return semver.valid(v) !== null;
     });
 
     if (stableVersions.length === 0) {
-      console.warn('No stable versions found');
-      return null;
+      return { latest: null, recommended: null };
     }
 
-    // Sort versions from newest to oldest using semver comparison
     stableVersions.sort(semver.rcompare);
+    const latest = stableVersions[0] ?? null;
 
-    // Return the highest stable version string as-is
-    return stableVersions[0];
+    const currentCoerced = semver.coerce(current);
+    let recommended: string | null = null;
+
+    if (currentCoerced && !/^dev-|\.x-dev$/.test(current)) {
+      const currentMajor = currentCoerced.major;
+      const sameMajor = stableVersions.filter((v) => {
+        const coerced = semver.coerce(v);
+        return coerced && coerced.major === currentMajor;
+      });
+      recommended = sameMajor[0] ?? null;
+    }
+
+    return { latest, recommended };
   } catch (error) {
-    console.error(`Error looking up ${packageName}:`, error);
-    return null;
+    return { latest: null, recommended: null };
   }
 }

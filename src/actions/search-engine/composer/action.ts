@@ -1,18 +1,17 @@
+import { axios, packagistApi } from '@/lib/api';
 import type { AxiosResponseDataForComposer } from '@/types/interfaces/search-engine/types';
-import axios from 'axios';
 
 export const searchComposerRegistry = async (
   searchTerm: string,
-  p0: { signal: AbortSignal },
+  { signal }: { signal: AbortSignal },
 ) => {
   try {
     if (searchTerm === '') {
       return [];
     }
-    const response = await axios.get(
-      `https://packagist.org/search.json?q=${searchTerm}`,
-      { signal: p0.signal },
-    );
+    const response = await packagistApi.get(`/search.json?q=${searchTerm}`, {
+      signal,
+    });
 
     console.log('Response', response.data);
 

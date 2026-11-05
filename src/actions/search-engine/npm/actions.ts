@@ -1,20 +1,20 @@
+import { axios, npmApi } from '@/lib/api';
 import type {
   AxiosResponseDataForNpm,
   SearchEngineResultsForNpm,
 } from '@/types/interfaces/search-engine/types';
-import axios from 'axios';
 
 export const searchnpmRegistry = async (
   searchTerm: string,
-  p0: { signal: AbortSignal },
+  { signal }: { signal: AbortSignal },
 ) => {
   if (searchTerm === '') {
     return [];
   }
   try {
-    const response = await axios.get(
-      `https://registry.npmjs.org/-/v1/search?text=${searchTerm}&size=10`,
-      { signal: p0.signal },
+    const response = await npmApi.get(
+      `/-/v1/search?text=${searchTerm}&size=10`,
+      { signal },
     );
 
     console.log('Response', response.data);

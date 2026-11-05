@@ -1,45 +1,36 @@
-import axios from 'axios';
+import { axios, pypiApi } from '@/lib/api';
 
-//TODO: This is too precise, we should make it more generic.
 export const searchPyPiRegistry = async (
   searchTerm: string,
-  p0: { signal: AbortSignal },
+  { signal }: { signal: AbortSignal },
 ) => {
   try {
     if (searchTerm === '') {
       return [];
     }
-    const response = await axios.get(
-      `https://pypi.org/pypi/${searchTerm}/json`,
-      { signal: p0.signal },
+    const response = await pypiApi.get(
+      `/search/?q=${encodeURIComponent(searchTerm)}&format=json`,
+      { signal },
     );
 
-    const data = response.data;
+    const results = response.data?.results ?? [];
 
-    console.log('PyPi Response', data);
-
-    const transformedData = {
-      id: data.info.name,
-      name: data.info.name,
-      description: data.info.summary,
-      version: data.info.version,
-      downloads: data.info.downloads,
-      type: 'pypi',
-      url: `https://pypi.org/project/${searchTerm}`,
-    };
-
-    const transformedArray = [transformedData];
-
-    console.log('PyPi Clean Response', transformedData);
-
-    return transformedArray;
+    return results.map(
+      (result: { name: string; description: string; version: string }) => ({
+        id: result.name,
+        name: result.name,
+        description: result.description,
+        version: result.version,
+        type: 'pypi',
+        url: `https://pypi.org/project/${result.name}`,
+      }),
+    );
   } catch (error) {
     if (axios.isAxiosError(error)) {
       if (error.response?.status === 404) {
         return [];
       }
       if (error.name === 'CanceledError') {
-        console.log('Request was canceled.');
         return [];
       }
     }

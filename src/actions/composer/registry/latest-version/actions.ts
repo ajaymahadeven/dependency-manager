@@ -1,14 +1,12 @@
+import { packagistApi } from '@/lib/api';
 import type { VersionPackages } from '@/types/interfaces/scan/composer/types';
-import axios from 'axios';
 import semver from 'semver';
 
 export async function packagistRegistryLookup(
   packageName: string,
 ): Promise<string | null> {
   try {
-    const response = await axios.get(
-      `https://packagist.org/packages/${packageName}.json`,
-    );
+    const response = await packagistApi.get(`/packages/${packageName}.json`);
 
     if (!response?.data.package) {
       throw new Error('Package not found');

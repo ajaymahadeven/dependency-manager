@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { npmRegistryLookUp } from '@/actions/npm/registry/actions';
-import { getRecommendedVersion } from '@/actions/npm/semver/getRecommendedVersion/actions';
 import { updateStatus } from '@/actions/npm/semver/updateStatus/actions';
 import type {
   Dependencies,
@@ -101,10 +100,10 @@ export default function PackageAnalyzer() {
         dependencies,
       ).entries()) {
         const current = (version as string).replace('^', '');
-        const latest = await npmRegistryLookUp(name);
+        const { latest, recommended } = await npmRegistryLookUp(name, current);
         let status: PackageVersion['status'] = 'unknown';
 
-        if (latest) {
+        if (latest !== 'failed') {
           status = updateStatus(latest, current);
 
           // Update counts based on status
@@ -113,14 +112,10 @@ export default function PackageAnalyzer() {
           if (status === 'outdated') outdatedCount++;
         }
 
-        const recommended = latest
-          ? await getRecommendedVersion(current, latest, name)
-          : current;
-
         analyzed.push({
           name,
           current,
-          latest: latest || 'unknown',
+          latest,
           recommended,
           status,
         });

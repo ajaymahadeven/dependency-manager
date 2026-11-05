@@ -1,5 +1,5 @@
+import { packagistApi } from '@/lib/api';
 import type { VersionPackages } from '@/types/interfaces/scan/composer/types';
-import axios from 'axios';
 import semver from 'semver';
 
 export async function findRecommendedPackageVersion(
@@ -7,9 +7,7 @@ export async function findRecommendedPackageVersion(
   current: string,
 ): Promise<string | null> {
   try {
-    const response = await axios.get(
-      `https://packagist.org/packages/${packageName}.json`,
-    );
+    const response = await packagistApi.get(`/packages/${packageName}.json`);
 
     const versions = Object.keys(
       response.data.package.versions as Record<string, VersionPackages>,
@@ -29,9 +27,14 @@ export async function findRecommendedPackageVersion(
       );
     });
 
-    const recommended = filtered.sort((a, b) =>
-      semver.rcompare(semver.coerce(a)!, semver.coerce(b)!),
-    )[0];
+    const recommended = filtered
+      .filter((v) => semver.coerce(v) !== null)
+      .sort((a, b) =>
+        semver.rcompare(
+          semver.coerce(a) as semver.SemVer,
+          semver.coerce(b) as semver.SemVer,
+        ),
+      )[0];
 
     return recommended || null;
   } catch (error) {

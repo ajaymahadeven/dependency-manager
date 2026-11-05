@@ -7,7 +7,7 @@ const isValidVersion = (version: string): boolean => {
     return false;
   }
   // Try to coerce the version into a valid semver format
-  return semver.valid(semver.coerce(version)) !== null;
+  return semver.coerce(version) !== null;
 };
 
 export const updateStatus = (

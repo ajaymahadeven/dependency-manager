@@ -3,12 +3,10 @@ export interface SearchEngineResultsForNpm {
   name: string;
   description: string;
   version: string;
-  monthlyDownloads: string;
-  weeklyDownloads: string;
-  stars: string;
+  monthlyDownloads: number;
+  weeklyDownloads: number;
   type: string;
   url: string;
-  publiser: string;
 }
 
 export interface SearchEngineResultsForPyPi {
@@ -48,14 +46,14 @@ export interface AxiosResponseDataForComposer {
 }
 
 export interface AxiosResponseDataForPyPi {
-  info: object;
+  info: Record<string, unknown>;
   last_serial: number;
-  releases: object;
-  urls: Array<object>;
+  releases: Record<string, unknown>;
+  urls: Array<Record<string, unknown>>;
   version: string;
 }
 
-export interface searchSuggestions {
+export interface SearchSuggestions {
   id: string;
   name: string;
   type: SearchRegistryType;

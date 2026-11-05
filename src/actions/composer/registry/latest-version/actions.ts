@@ -1,14 +1,6 @@
+import type { VersionPackages } from '@/types/interfaces/scan/composer/types';
 import axios from 'axios';
 import semver from 'semver';
-
-interface VersionPackages {
-  dist: object;
-  version: string;
-  version_normalized: string;
-  time: string;
-  source: object;
-  require: object;
-}
 
 export async function packagistRegistryLookup(
   packageName: string,

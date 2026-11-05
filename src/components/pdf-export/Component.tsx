@@ -7,9 +7,7 @@ import {
   View,
 } from '@react-pdf/renderer';
 import type React from 'react';
-import type { PackageVersion as ComposerPackageVersion } from '@/types/interfaces/scan/composer/types';
-import type { PackageVersion as NpmPackageVersion } from '@/types/interfaces/scan/npm/types';
-import type { PackageVersion as PyPiPackageVersion } from '@/types/interfaces/scan/pypi/types';
+import type { PDFReportProps } from '@/types/interfaces/components/types';
 import { statuses } from '@/data/docs/package-status/data';
 
 Font.register({
@@ -159,21 +157,6 @@ const getStatusStyle = (status: string) => {
       return { backgroundColor: '#8E8E93', color: '#FFFFFF' };
   }
 };
-
-interface PDFReportProps {
-  fileName: string;
-  scannedTime: string;
-  packageData:
-    | NpmPackageVersion[]
-    | ComposerPackageVersion[]
-    | PyPiPackageVersion[];
-  packageStats: {
-    total: number;
-    upToDate: number;
-    outdated: number;
-    majorUpdate: number;
-  };
-}
 
 const PDFReport: React.FC<PDFReportProps> = ({
   fileName,

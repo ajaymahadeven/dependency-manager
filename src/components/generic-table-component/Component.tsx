@@ -3,6 +3,8 @@
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { useState } from 'react';
 import Link from 'next/link';
+import type { TableResultsComponentProps } from '@/types/interfaces/components/types';
+import type { BasePackageVersion } from '@/types/interfaces/scan/shared/types';
 import { Check, Copy, ExternalLink, FileText } from 'lucide-react';
 import PDFReport from '@/components/pdf-export/Component';
 import { Button } from '@/components/ui/button';
@@ -28,22 +30,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-// Generic package version interface that can be extended by specific package managers
-export interface BasePackageVersion {
-  name: string;
-  current: string;
-  latest: string;
-  recommended: string;
-  status: 'up-to-date' | 'outdated' | 'major-update' | 'failed' | string;
-}
-
-interface TableResultsComponentProps<T extends BasePackageVersion> {
-  packageData: T[] | null;
-  isAnalyzing: boolean;
-  packageManager: 'npm' | 'pypi' | 'composer' | string;
-  fileType?: string | null;
-  downloadUpdatedFile?: (type: 'latest' | 'recommended') => void;
-}
+export type { BasePackageVersion };
 
 export default function TableResultsComponent<T extends BasePackageVersion>({
   packageData,

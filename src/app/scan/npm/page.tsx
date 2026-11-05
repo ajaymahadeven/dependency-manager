@@ -8,6 +8,7 @@ import type {
   Dependencies,
   PackageVersion,
 } from '@/types/interfaces/scan/npm/types';
+import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
@@ -21,7 +22,7 @@ export default function PackageAnalyzer() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasAnalysed, setHasAnalysed] = useState(false);
 
-  const [packageStats, setPackageStats] = useState({
+  const [packageStats, setPackageStats] = useState<PackageStats>({
     total: 0,
     analyzed: 0,
     upToDate: 0,
@@ -101,7 +102,7 @@ export default function PackageAnalyzer() {
       ).entries()) {
         const current = (version as string).replace('^', '');
         const latest = await npmRegistryLookUp(name);
-        let status = 'unknown';
+        let status: PackageVersion['status'] = 'unknown';
 
         if (latest) {
           status = updateStatus(latest, current);

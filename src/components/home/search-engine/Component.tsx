@@ -11,7 +11,7 @@ import type {
   SearchEngineResultsForNpm,
   SearchEngineResultsForPyPi,
   SearchRegistryType,
-  searchSuggestions,
+  SearchSuggestions,
 } from '@/types/interfaces/search-engine/types';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export default function SearchEngineComponent() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const [searchSuggestions, setSearchSuggestions] =
-    useState<searchSuggestions[]>();
+    useState<SearchSuggestions[]>();
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);

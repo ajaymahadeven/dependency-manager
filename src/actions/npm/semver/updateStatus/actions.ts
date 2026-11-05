@@ -10,7 +10,10 @@ const isValidVersion = (version: string): boolean => {
   return semver.valid(semver.coerce(version)) !== null;
 };
 
-export const updateStatus = (latest: string, current: string): string => {
+export const updateStatus = (
+  latest: string,
+  current: string,
+): 'up-to-date' | 'outdated' | 'major-update' | 'failed' => {
   console.log(`Checking update status for ${current} and ${latest}`);
 
   // Handle "Failed" cases
@@ -32,7 +35,8 @@ export const updateStatus = (latest: string, current: string): string => {
     return 'failed';
   }
 
-  let status: 'up-to-date' | 'outdated' | 'major-update' = 'outdated';
+  let status: 'up-to-date' | 'outdated' | 'major-update' | 'failed' =
+    'outdated';
   try {
     if (semver.eq(normalizedCurrent, normalizedLatest)) {
       status = 'up-to-date';

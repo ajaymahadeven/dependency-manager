@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react';
+import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import { AlertCircle, CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-
-interface PackageStats {
-  total: number;
-  analyzed: number;
-  upToDate: number;
-  majorUpdate: number;
-  outdated: number;
-}
 
 export default function AnalyzingComponent({
   isAnalyzing,

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { fetchPackageDetails } from '@/actions/pypi/retrievePackageDetails/actions';
 import type { PackageVersion } from '@/types/interfaces/scan/pypi/types';
+import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
@@ -17,7 +18,7 @@ export default function Page() {
   const [fileType, setFileType] = useState<'requirements.txt' | null>(null);
   const [hasAnalysed, setHasAnalysed] = useState(false);
 
-  const [packageStats, setPackageStats] = useState({
+  const [packageStats, setPackageStats] = useState<PackageStats>({
     total: 0,
     analyzed: 0,
     upToDate: 0,

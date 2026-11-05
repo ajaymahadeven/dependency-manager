@@ -8,6 +8,7 @@ import type {
   Dependencies,
   PackageVersion,
 } from '@/types/interfaces/scan/composer/types';
+import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
 import TableResultsComponent from '@/components/generic-table-component/Component';
 import SiteNavbar from '@/components/navbar/Component';
@@ -20,7 +21,7 @@ export default function PackageAnalyzer() {
   const [packageData, setPackageData] = useState<PackageVersion[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasAnalysed, setHasAnalysed] = useState(false);
-  const [packageStats, setPackageStats] = useState({
+  const [packageStats, setPackageStats] = useState<PackageStats>({
     total: 0,
     analyzed: 0,
     upToDate: 0,
@@ -115,7 +116,7 @@ export default function PackageAnalyzer() {
         console.log(`Analyzing ${name} with version ${current}`);
         const latest = await packagistRegistryLookup(name);
         const recommended = await findRecommendedPackageVersion(name, current);
-        let status = 'unknown';
+        let status: PackageVersion['status'] = 'unknown';
 
         if (latest) {
           status = updateStatus(latest, current);
@@ -130,7 +131,7 @@ export default function PackageAnalyzer() {
           name,
           current,
           latest: latest || 'unknown',
-          recommended,
+          recommended: recommended ?? current,
           status,
         });
 
@@ -156,12 +157,6 @@ export default function PackageAnalyzer() {
     }
   };
 
-  const genericPackageData = packageData
-    ? packageData.map((pkg) => ({ ...pkg, recommended: pkg.recommended || '' }))
-    : null;
-
-  console.log('Generic', genericPackageData);
-
   return (
     <div className="bg-background min-h-screen">
       <SiteNavbar />
@@ -184,7 +179,7 @@ export default function PackageAnalyzer() {
           />
 
           <TableResultsComponent
-            packageData={genericPackageData}
+            packageData={packageData}
             isAnalyzing={isAnalyzing}
             packageManager="composer"
           />

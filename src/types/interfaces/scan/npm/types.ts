@@ -3,7 +3,7 @@ export interface PackageVersion {
   current: string;
   latest: string;
   recommended: string;
-  status: string;
+  status: 'up-to-date' | 'outdated' | 'major-update' | 'failed' | 'unknown';
 }
 
 export interface Dependencies {

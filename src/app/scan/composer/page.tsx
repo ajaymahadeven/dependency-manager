@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { packagistRegistryLookup } from '@/actions/composer/registry/latest-version/actions';
 import { findRecommendedPackageVersion } from '@/actions/composer/registry/recommended-version/actions';
 import { updateStatus } from '@/actions/npm/semver/updateStatus/actions';
+import { useFileUpload } from '@/hooks/useFileUpload';
 import type {
   Dependencies,
   PackageVersion,
@@ -17,7 +18,6 @@ import PageHeaderComponent from '@/components/scan/shared/page-header/Component'
 import UploadAreaComponent from '@/components/scan/shared/upload-area/Component';
 
 export default function PackageAnalyzer() {
-  const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [packageData, setPackageData] = useState<PackageVersion[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -31,37 +31,8 @@ export default function PackageAnalyzer() {
     outdated: 0,
   });
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const handleDrop = async (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    setError(null);
-
-    const file = e.dataTransfer.files[0];
-    await processFile(file);
-  };
-
-  const handleFileInput = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setError(null);
-    const file = e.target.files?.[0];
-    if (file) {
-      await processFile(file);
-    }
-
-    // Reset the input value so the same file can be selected again
-    e.target.value = '';
-  };
-
   const processFile = async (file: File) => {
+    setError(null);
     if (file.name !== 'composer.json') {
       setError('Please upload a valid composer.json file');
       return;
@@ -84,12 +55,10 @@ export default function PackageAnalyzer() {
         ...(json['require-dev'] as Dependencies),
       };
 
-      // Filter out PHP and extensions before setting total
       const filteredDependencies = Object.entries(dependencies).filter(
         ([name]) => name !== 'php' && !name.startsWith('ext-'),
       );
 
-      // Set initial package stats
       const totalPackages = filteredDependencies.length;
       setPackageStats({
         total: totalPackages,
@@ -99,7 +68,6 @@ export default function PackageAnalyzer() {
         outdated: 0,
       });
 
-      // Process packages sequentially to avoid race conditions
       const analyzed: PackageVersion[] = [];
       let upToDateCount = 0;
       let majorUpdateCount = 0;
@@ -109,7 +77,6 @@ export default function PackageAnalyzer() {
         const raw = (version as string).split('|')[0].trim();
         const current = semver.coerce(raw)?.version ?? raw;
 
-        console.log(`Analyzing ${name} with version ${current}`);
         const latest = await packagistRegistryLookup(name);
         const recommended = await findRecommendedPackageVersion(name, current);
         let status: PackageVersion['status'] = 'unknown';
@@ -117,7 +84,6 @@ export default function PackageAnalyzer() {
         if (latest) {
           status = updateStatus(latest, current);
 
-          // Update counts based on status
           if (status === 'up-to-date') upToDateCount++;
           if (status === 'major-update') majorUpdateCount++;
           if (status === 'outdated') outdatedCount++;
@@ -131,7 +97,6 @@ export default function PackageAnalyzer() {
           status,
         });
 
-        // Update stats after each package is analyzed
         setPackageStats({
           total: totalPackages,
           analyzed: index + 1,
@@ -153,6 +118,14 @@ export default function PackageAnalyzer() {
       setIsAnalyzing(false);
     }
   };
+
+  const {
+    isDragging,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleFileInput,
+  } = useFileUpload(processFile);
 
   return (
     <div className="bg-background min-h-screen">

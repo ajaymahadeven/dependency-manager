@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { fetchPackageDetails } from '@/actions/pypi/retrievePackageDetails/actions';
+import { useFileUpload } from '@/hooks/useFileUpload';
 import type { PackageVersion } from '@/types/interfaces/scan/pypi/types';
 import type { PackageStats } from '@/types/interfaces/scan/shared/types';
 import AnalyzingComponent from '@/components/analyzing-component/Component';
@@ -11,7 +12,6 @@ import PageHeaderComponent from '@/components/scan/shared/page-header/Component'
 import UploadAreaComponent from '@/components/scan/shared/upload-area/Component';
 
 export default function Page() {
-  const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [packageData, setPackageData] = useState<PackageVersion[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -27,34 +27,8 @@ export default function Page() {
     outdated: 0,
   });
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const handleDrop = async (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    setError(null);
-
-    const file = e.dataTransfer.files[0];
-    await processFile(file);
-  };
-
-  const handleFileInput = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setError(null);
-    const file = e.target.files?.[0];
-    if (file) {
-      await processFile(file);
-    }
-  };
-
   const processFile = async (file: File) => {
+    setError(null);
     const validFiles = ['requirements.txt'];
     if (!validFiles.includes(file.name)) {
       setError(
@@ -77,7 +51,7 @@ export default function Page() {
 
       const packages = content
         .split('\n')
-        .map((line) => line.split('#')[0].trim()) // strip inline comments
+        .map((line) => line.split('#')[0].trim())
         .filter(
           (line) =>
             line !== '' &&
@@ -87,9 +61,7 @@ export default function Page() {
             !line.startsWith('http'),
         )
         .map((line) => {
-          // strip extras e.g. requests[security]==2.28.0 → requests==2.28.0
           const stripped = line.replace(/\[.*?\]/, '');
-          // only handle pinned == versions; skip ranges/inequalities
           const match = stripped.match(/^([A-Za-z0-9_.-]+)==([^\s,;]+)/);
           if (!match) return null;
           return { name: match[1].trim(), current: match[2].trim() };
@@ -98,7 +70,6 @@ export default function Page() {
           (pkg): pkg is { name: string; current: string } => pkg !== null,
         );
 
-      // Reset and set initial package stats
       setPackageStats({
         total: packages.length,
         analyzed: 0,
@@ -110,20 +81,19 @@ export default function Page() {
       const analyzed: PackageVersion[] = [];
 
       for (const [index, pkg] of packages.entries()) {
-        const packageData = await fetchPackageDetails(pkg.name, pkg.current);
+        const result = await fetchPackageDetails(pkg.name, pkg.current);
 
-        if (typeof packageData !== 'string') {
-          analyzed.push(packageData);
+        if (typeof result !== 'string') {
+          analyzed.push(result);
 
-          // Update stats based on version comparison
           setPackageStats((prev) => {
             const newStats = { ...prev, analyzed: index + 1 };
 
-            if (packageData.status === 'up-to-date') {
+            if (result.status === 'up-to-date') {
               newStats.upToDate = prev.upToDate + 1;
-            } else if (packageData.status === 'major-update') {
+            } else if (result.status === 'major-update') {
               newStats.majorUpdate = prev.majorUpdate + 1;
-            } else if (packageData.status === 'outdated') {
+            } else if (result.status === 'outdated') {
               newStats.outdated = prev.outdated + 1;
             }
 
@@ -131,7 +101,6 @@ export default function Page() {
           });
         } else {
           console.error(`Failed to analyze package: ${pkg.name}`);
-          // Still increment analyzed count even if package analysis fails
           setPackageStats((prev) => ({ ...prev, analyzed: prev.analyzed + 1 }));
         }
       }
@@ -146,6 +115,14 @@ export default function Page() {
       setIsAnalyzing(false);
     }
   };
+
+  const {
+    isDragging,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleFileInput,
+  } = useFileUpload(processFile);
 
   return (
     <div className="bg-background min-h-screen">
